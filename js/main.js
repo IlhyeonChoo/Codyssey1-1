@@ -38,28 +38,65 @@ systemDark.addEventListener('change', renderTheme);
 renderTheme();
 
 const menu = document.querySelector('#menu');
-const links = document.querySelector('#links');
+const sidebar = document.querySelector('#sidebar');
+const fold = document.querySelector('#fold');
+const desktop = matchMedia('(min-width: 768px)');
+const sectionLinks = Array.from(document.querySelectorAll('#links a'));
+const sections = sectionLinks.map(link => document.querySelector(link.hash));
+const current = document.querySelector('#current');
+
+function setFolded(folded) {
+  document.documentElement.classList.toggle('folded', folded);
+  fold.setAttribute('aria-expanded', String(!folded));
+  fold.setAttribute('aria-label', folded ? '메뉴 펼치기' : '메뉴 접기');
+}
+
+try {
+  setFolded(localStorage.getItem('sidebar-folded') === 'true');
+} catch {
+  setFolded(false);
+}
+fold.addEventListener('click', () => {
+  const folded = !document.documentElement.classList.contains('folded');
+  setFolded(folded);
+  try {
+    localStorage.setItem('sidebar-folded', String(folded));
+  } catch {
+    // Folding still works without storage.
+  }
+});
+
 function closeMenu() {
-  links.classList.remove('active');
+  sidebar.classList.remove('active');
   menu.setAttribute('aria-expanded', 'false');
 }
 menu.addEventListener('click', () => {
-  menu.setAttribute('aria-expanded', String(links.classList.toggle('active')));
+  menu.setAttribute('aria-expanded', String(sidebar.classList.toggle('active')));
 });
-document.querySelectorAll('nav a').forEach(link => link.addEventListener('click', closeMenu));
+sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+document.querySelector('#shade').addEventListener('click', closeMenu);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && links.classList.contains('active')) {
+  if (event.key === 'Escape' && sidebar.classList.contains('active')) {
     closeMenu();
     menu.focus();
   }
 });
-matchMedia('(min-width: 768px)').addEventListener('change', closeMenu);
+desktop.addEventListener('change', closeMenu);
 
 const header = document.querySelector('header');
 const topButton = document.querySelector('#top');
 function updateScroll() {
   header.classList.toggle('scrolled', window.scrollY >= 60);
   topButton.hidden = window.scrollY < 300;
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const index = atEnd ? sections.length - 1 :
+    Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= 100));
+  const active = sectionLinks[index];
+  if (!active.hasAttribute('aria-current')) {
+    sectionLinks.forEach(link => link.removeAttribute('aria-current'));
+    active.setAttribute('aria-current', 'location');
+    current.textContent = active.textContent.trim();
+  }
 }
 window.addEventListener('scroll', updateScroll, { passive: true });
 topButton.addEventListener('click', () => window.scrollTo({ top: 0 }));
@@ -165,23 +202,61 @@ function createCard({ name, description, html_url, language, stargazers_count })
   return card;
 }
 
+const search = document.querySelector('#search');
+const clearSearch = document.querySelector('#clear-search');
+search.addEventListener('focus', closeMenu);
+document.querySelector('.brand').addEventListener('click', closeMenu);
+search.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    search.blur();
+    document.querySelector('#projects').scrollIntoView();
+  }
+});
+
 function renderProjects(repos) {
+  const recent = document.querySelector('#recent');
+  repos.slice(0, 5).forEach(repo => {
+    const link = document.createElement('a');
+    link.textContent = repo.name;
+    if (repo.html_url.startsWith('https://github.com/')) link.href = repo.html_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    recent.append(link);
+  });
+  document.querySelector('#updates').hidden = false;
+  let selected = '전체';
   const languages = new Set(repos.map(repo => repo.language || '기타'));
-  function select(language) {
-    const visible = language === '전체' ? repos :
-      repos.filter(repo => (repo.language || '기타') === language);
+  function renderSelection() {
+    const query = search.value.trim().toLowerCase();
+    clearSearch.hidden = !query;
+    clearSearch.textContent = '“' + search.value.trim() + '” 검색 해제 ×';
+    const visible = repos.filter(repo => {
+      const matches = selected === '전체' || (repo.language || '기타') === selected;
+      const text = [repo.name, repo.description].join(' ').toLowerCase();
+      return matches && text.includes(query);
+    });
     projects.replaceChildren(...visible.map(createCard));
+    if (!visible.length) projects.textContent = '검색 조건에 맞는 프로젝트가 없습니다.';
     filters.querySelectorAll('button').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.textContent === language));
+      button.setAttribute('aria-pressed', String(button.textContent === selected));
     });
   }
   ['전체', ...languages].forEach(language => {
     const button = document.createElement('button');
     button.textContent = language;
-    button.addEventListener('click', () => select(language));
+    button.addEventListener('click', () => {
+      selected = language;
+      renderSelection();
+    });
     filters.append(button);
   });
-  select('전체');
+  search.addEventListener('input', renderSelection);
+  clearSearch.addEventListener('click', () => {
+    search.value = '';
+    renderSelection();
+    filters.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  });
+  renderSelection();
 }
 
 async function loadProjects() {
@@ -208,5 +283,6 @@ if (!githubUser.trim() || githubUser.startsWith('[')) {
   github.textContent = githubUser;
 } else {
   github.href = 'https://github.com/' + githubUser;
+  document.querySelector('#side-github').href = github.href;
   loadProjects();
 }
