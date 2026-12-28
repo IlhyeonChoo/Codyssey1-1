@@ -135,7 +135,11 @@ main { min-width: 0; display: grid; gap: var(--gap); grid-template-columns: minm
 #hero { display: grid; align-items: center; gap: 14px; }
 h1 { font-size: clamp(30px, 4.1vw, 40px); letter-spacing: -.05em; }
 .intro { font: 400 17px/1.45 var(--display); color: var(--muted); margin: 13px 0 22px; min-height: 1.45em; }
-.actions { flex-wrap: wrap; }
+.actions { flex-wrap: wrap; container-type: inline-size; }
+@container (max-width: 390px) {
+  .actions .button { flex: 1; text-align: center; }
+  .actions .primary { flex-basis: 100%; }
+}
 .button, #retry { padding: 9px 13px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; }
 .button span { margin-left: 5px; }
 .primary, #retry, #filters [aria-pressed="true"] { background: var(--link); color: var(--paper); border-color: var(--link); }

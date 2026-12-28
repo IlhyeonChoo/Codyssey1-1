@@ -265,24 +265,68 @@ function renderProjects(repos) {
   renderSelection();
 }
 
+function githubErrorMessage({ status, headers }) {
+  const limited = headers.get('x-ratelimit-remaining') === '0' || headers.has('retry-after');
+  if (status === 429 || (status === 403 && limited)) {
+    return 'GitHub API 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  if (status === 403) {
+    return 'GitHub가 요청을 거부했습니다. 접근 권한이나 요청 제한을 확인해 주세요.';
+  }
+  if (status === 404) {
+    return 'GitHub 사용자를 찾을 수 없습니다. 사용자 이름과 요청 주소를 확인해 주세요.';
+  }
+  if (status >= 500) {
+    return 'GitHub 서버에 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  return 'GitHub API 요청에 실패했습니다. 요청 주소와 설정을 확인해 주세요.';
+}
+
+function showProjectError(message) {
+  projects.innerHTML = `<div>프로젝트를 불러올 수 없습니다.
+    <p></p><button id="retry">다시 시도</button></div>`;
+  projects.querySelector('p').textContent = message;
+  projects.querySelector('#retry').addEventListener('click', loadProjects);
+}
+
 async function loadProjects() {
   projects.textContent = '프로젝트를 불러오는 중…';
   filters.replaceChildren();
+  let response;
   try {
-    const response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=pushed&direction=desc&per_page=100`);
-    if (!response.ok) throw new Error(String(response.status));
-    const repos = await response.json();
-    if (!repos.length) {
-      projects.textContent = '표시할 프로젝트가 없습니다.';
-      return;
-    }
-    renderRecent(repos);
-    renderProjects(repos);
+    response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=pushed&direction=desc&per_page=100`);
   } catch {
-    projects.innerHTML = `<div>프로젝트를 불러올 수 없습니다.<br>
-      <button id="retry">다시 시도</button></div>`;
-    document.querySelector('#retry').addEventListener('click', loadProjects);
+    showProjectError('GitHub에 연결하지 못했습니다. 네트워크 연결을 확인한 후 다시 시도해 주세요.');
+    return;
   }
+
+  if (!response.ok) {
+    showProjectError(`${githubErrorMessage(response)} (HTTP ${response.status})`);
+    return;
+  }
+
+  let repos;
+  try {
+    repos = await response.json();
+  } catch (error) {
+    showProjectError(error instanceof SyntaxError
+      ? 'GitHub 응답 형식이 올바르지 않습니다. 잠시 후 다시 시도해 주세요.'
+      : '응답을 받는 중 연결이 끊겼습니다. 네트워크 연결을 확인해 주세요.');
+    return;
+  }
+  if (!Array.isArray(repos) || !repos.every(repo =>
+    typeof repo?.name === 'string' && typeof repo.html_url === 'string' &&
+    (!repo.pushed_at || Number.isFinite(Date.parse(repo.pushed_at)))
+  )) {
+    showProjectError('GitHub 저장소 목록의 응답 형식이 올바르지 않습니다.');
+    return;
+  }
+  if (!repos.length) {
+    projects.textContent = '표시할 프로젝트가 없습니다.';
+    return;
+  }
+  renderRecent(repos);
+  renderProjects(repos);
 }
 
 if (!githubUser.trim() || githubUser.startsWith('[')) {
