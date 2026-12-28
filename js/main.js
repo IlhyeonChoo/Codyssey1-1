@@ -38,45 +38,24 @@ systemDark.addEventListener('change', renderTheme);
 renderTheme();
 
 const menu = document.querySelector('#menu');
-const sidebar = document.querySelector('#sidebar');
-const fold = document.querySelector('#fold');
+const links = document.querySelector('#links');
 const desktop = matchMedia('(min-width: 768px)');
-const sectionLinks = Array.from(document.querySelectorAll('#links a'));
+const sectionLinks = Array.from(links.querySelectorAll('a'));
 const sections = sectionLinks.map(link => document.querySelector(link.hash));
-const current = document.querySelector('#current');
-
-function setFolded(folded) {
-  document.documentElement.classList.toggle('folded', folded);
-  fold.setAttribute('aria-expanded', String(!folded));
-  fold.setAttribute('aria-label', folded ? '메뉴 펼치기' : '메뉴 접기');
-}
-
-try {
-  setFolded(localStorage.getItem('sidebar-folded') === 'true');
-} catch {
-  setFolded(false);
-}
-fold.addEventListener('click', () => {
-  const folded = !document.documentElement.classList.contains('folded');
-  setFolded(folded);
-  try {
-    localStorage.setItem('sidebar-folded', String(folded));
-  } catch {
-    // Folding still works without storage.
-  }
-});
 
 function closeMenu() {
-  sidebar.classList.remove('active');
+  links.classList.remove('active');
   menu.setAttribute('aria-expanded', 'false');
 }
 menu.addEventListener('click', () => {
-  menu.setAttribute('aria-expanded', String(sidebar.classList.toggle('active')));
+  menu.setAttribute('aria-expanded', String(links.classList.toggle('active')));
 });
-sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-document.querySelector('#shade').addEventListener('click', closeMenu);
+sectionLinks.forEach(link => link.addEventListener('click', closeMenu));
+document.addEventListener('click', event => {
+  if (!event.target.closest('header')) closeMenu();
+});
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && sidebar.classList.contains('active')) {
+  if (event.key === 'Escape' && links.classList.contains('active')) {
     closeMenu();
     menu.focus();
   }
@@ -95,7 +74,6 @@ function updateScroll() {
   if (!active.hasAttribute('aria-current')) {
     sectionLinks.forEach(link => link.removeAttribute('aria-current'));
     active.setAttribute('aria-current', 'location');
-    current.textContent = active.textContent.trim();
   }
 }
 window.addEventListener('scroll', updateScroll, { passive: true });
@@ -215,15 +193,21 @@ search.addEventListener('keydown', event => {
 
 function renderProjects(repos) {
   const recent = document.querySelector('#recent');
-  repos.slice(0, 5).forEach(repo => {
+  const dateFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
+  repos.filter(repo => repo.pushed_at).slice(0, 5).forEach(repo => {
     const link = document.createElement('a');
-    link.textContent = repo.name;
+    const name = document.createElement('span');
+    name.textContent = repo.name;
+    const date = document.createElement('time');
+    date.dateTime = repo.pushed_at;
+    date.textContent = dateFormat.format(new Date(repo.pushed_at));
+    link.append(name, date);
     if (repo.html_url.startsWith('https://github.com/')) link.href = repo.html_url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     recent.append(link);
   });
-  document.querySelector('#updates').hidden = false;
+  document.querySelector('#updates').hidden = !recent.childElementCount;
   let selected = '전체';
   const languages = new Set(repos.map(repo => repo.language || '기타'));
   function renderSelection() {
@@ -263,7 +247,7 @@ async function loadProjects() {
   projects.textContent = '프로젝트를 불러오는 중…';
   filters.replaceChildren();
   try {
-    const response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=updated&per_page=12`);
+    const response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=pushed&direction=desc&per_page=12`);
     if (!response.ok) throw new Error(String(response.status));
     const repos = await response.json();
     if (!repos.length) {
@@ -283,6 +267,5 @@ if (!githubUser.trim() || githubUser.startsWith('[')) {
   github.textContent = githubUser;
 } else {
   github.href = 'https://github.com/' + githubUser;
-  document.querySelector('#side-github').href = github.href;
   loadProjects();
 }

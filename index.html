@@ -12,14 +12,27 @@
 <body>
   <header>
     <div class="bar">
-      <button id="menu" aria-label="메뉴" aria-controls="sidebar" aria-expanded="false">
+      <button id="menu" aria-label="메뉴" aria-controls="links" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
-      <button id="fold" aria-label="메뉴 접기" aria-controls="sidebar" aria-expanded="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6"/></svg>
-      </button>
       <a href="#hero" class="brand">Ilhyeon Choo</a>
-      <span id="current">홈</span>
+      <nav id="links" aria-label="포트폴리오">
+        <a href="#hero" aria-current="location">
+          <svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/></svg>홈
+        </a>
+        <a href="#about">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></svg>소개
+        </a>
+        <a href="#skills">
+          <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>기술
+        </a>
+        <a href="#projects">
+          <svg viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg>프로젝트
+        </a>
+        <a href="#contact">
+          <svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg>연락하기
+        </a>
+      </nav>
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         <input type="search" id="search" enterkeyhint="search" aria-label="프로젝트 검색" placeholder="프로젝트 검색">
@@ -31,35 +44,6 @@
       </button>
     </div>
   </header>
-  <div id="sidebar">
-    <a class="profile" href="#hero">
-      <img src="images/profile.svg" alt="" width="108" height="108">
-      <strong>Chu-rious Enough to Learn Everything...</strong>
-      <em>A Fool’s Study Log</em>
-    </a>
-    <nav id="links" aria-label="포트폴리오">
-      <a href="#hero" aria-current="location">
-        <svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3z"/></svg>홈
-      </a>
-      <a href="#about">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></svg>소개
-      </a>
-      <a href="#skills">
-        <svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg>기술
-      </a>
-      <a href="#projects">
-        <svg viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg>프로젝트
-      </a>
-      <a href="#contact">
-        <svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg>연락하기
-      </a>
-    </nav>
-    <div class="outbound">
-      <a href="https://blog.ilhyeon.com/" target="_blank" rel="noopener noreferrer">블로그 ↗</a>
-      <a id="side-github" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </div>
-  <button id="shade" aria-label="메뉴 닫기" tabindex="-1"></button>
   <div class="layout">
     <main>
       <section id="hero" class="wrap">
@@ -118,7 +102,7 @@
     </main>
     <aside aria-label="관련 정보">
       <section id="updates" hidden>
-        <h2>최근 업데이트</h2>
+        <h2>최근 푸시</h2>
         <div id="recent"></div>
       </section>
       <section>
@@ -127,7 +111,7 @@
       </section>
     </aside>
   </div>
-  <footer class="wrap"><span>© 2026 <span data-name></span></span><a id="github">GitHub ↗</a></footer>
+  <footer class="wrap"><span>© 2026 <span data-name></span></span><a href="https://blog.ilhyeon.com/" target="_blank" rel="noopener noreferrer">블로그 ↗</a><a id="github">GitHub ↗</a></footer>
   <button id="top" aria-label="맨 위로" hidden>↑</button>
 </body>
 </html>
