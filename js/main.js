@@ -167,6 +167,16 @@ const projects = document.querySelector('#repos');
 const filters = document.querySelector('#filters');
 const github = document.querySelector('#github');
 
+// Keep this order aligned with the public GitHub profile.
+const pinnedRepos = [
+  'gaussian-splatting',
+  'CNU',
+  'nvim',
+  'CityGaussian',
+  'Questbook_Daejeon',
+  'skillpath-ai',
+];
+
 function createCard({ name, description, html_url, language, stargazers_count }) {
   const card = document.createElement('article');
   // Keep API values out of the HTML parser.
@@ -174,6 +184,12 @@ function createCard({ name, description, html_url, language, stargazers_count })
                     <p></p><div></div>`;
   const link = card.querySelector('a');
   link.textContent = name + ' ↗';
+  if (pinnedRepos.includes(name)) {
+    const badge = document.createElement('span');
+    badge.className = 'pin';
+    badge.textContent = '고정';
+    card.querySelector('h3').append(badge);
+  }
   if (html_url.startsWith('https://github.com/')) link.href = html_url;
   card.querySelector('p').textContent = description || '설명이 없습니다.';
   card.querySelector('div').textContent = (language || '기타') + '  ·  ★ ' + stargazers_count;
@@ -191,7 +207,7 @@ search.addEventListener('keydown', event => {
   }
 });
 
-function renderProjects(repos) {
+function renderRecent(repos) {
   const recent = document.querySelector('#recent');
   const dateFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
   repos.filter(repo => repo.pushed_at).slice(0, 5).forEach(repo => {
@@ -208,13 +224,19 @@ function renderProjects(repos) {
     recent.append(link);
   });
   document.querySelector('#updates').hidden = !recent.childElementCount;
+}
+
+function renderProjects(repos) {
+  const pinned = pinnedRepos.map(name => repos.find(repo => repo.name === name)).filter(Boolean);
+  const others = repos.filter(repo => !pinnedRepos.includes(repo.name));
+  const cards = [...pinned, ...others].slice(0, 12);
   let selected = '전체';
-  const languages = new Set(repos.map(repo => repo.language || '기타'));
+  const languages = new Set(cards.map(repo => repo.language || '기타'));
   function renderSelection() {
     const query = search.value.trim().toLowerCase();
     clearSearch.hidden = !query;
     clearSearch.textContent = '“' + search.value.trim() + '” 검색 해제 ×';
-    const visible = repos.filter(repo => {
+    const visible = cards.filter(repo => {
       const matches = selected === '전체' || (repo.language || '기타') === selected;
       const text = [repo.name, repo.description].join(' ').toLowerCase();
       return matches && text.includes(query);
@@ -247,13 +269,14 @@ async function loadProjects() {
   projects.textContent = '프로젝트를 불러오는 중…';
   filters.replaceChildren();
   try {
-    const response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=pushed&direction=desc&per_page=12`);
+    const response = await fetch(`https://api.github.com/users/${githubUser}/repos?sort=pushed&direction=desc&per_page=100`);
     if (!response.ok) throw new Error(String(response.status));
     const repos = await response.json();
     if (!repos.length) {
       projects.textContent = '표시할 프로젝트가 없습니다.';
       return;
     }
+    renderRecent(repos);
     renderProjects(repos);
   } catch {
     projects.innerHTML = `<div>프로젝트를 불러올 수 없습니다.<br>

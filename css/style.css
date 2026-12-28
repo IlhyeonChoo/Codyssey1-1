@@ -156,7 +156,16 @@ li, #filters button {
 #repos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 article { min-width: 0; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
 article:hover { transform: translateY(-3px); box-shadow: 0 6px 16px #1111, 0 0 0 1px var(--line); }
-article h3 { font-size: 1.24rem; }
+article h3 { display: flex; align-items: baseline; gap: 10px; font-size: 1.24rem; }
+.pin {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: var(--hover);
+  color: var(--link);
+  font: 600 12px/1.4 var(--font);
+}
 article p { margin: 8px 0 18px; font-size: 15px; }
 article div { margin-top: auto; font-size: 14px; color: var(--muted); }
 #repos > div { grid-column: 1 / -1; }
