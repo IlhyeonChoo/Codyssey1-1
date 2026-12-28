@@ -40,7 +40,8 @@ Codyssey01-1
 │   ├── profile.svg
 │   ├── desktop.png
 │   ├── mobile.png
-│   └── dark.png
+│   ├── dark.png
+│   └── test_mail.png
 └── README.md
 ```
 
@@ -89,3 +90,10 @@ Chrome에서 촬영한 포트폴리오 첫 화면입니다.
 #### 다크 모드
 
 ![다크 모드 첫 화면](images/dark.png)
+
+### 문의 폼 이메일 수신 테스트
+
+문의 폼에 입력한 이름, 이메일, 메시지가 Formspree를 통해
+수신 메일함에 도착한 화면입니다.
+
+![Formspree가 전달한 테스트 문의의 이름, 이메일, 메시지가 표시된 메일](images/test_mail.png)
