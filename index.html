@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ilhyeon Choo | Portfolio</title>
+  <link rel="icon" href="images/profile.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="주 메뉴">
+      <a class="logo" href="#hero"><span aria-hidden="true">&lt;/&gt;</span> Portfolio</a>
+      <div id="links">
+        <a href="#about">소개</a><a href="#skills">기술</a>
+        <a href="#projects">프로젝트</a><a href="#contact">연락하기</a>
+      </div>
+      <button id="theme" aria-label="다크 모드" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+        </svg>
+      </button>
+      <button id="menu" aria-label="메뉴" aria-controls="links" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section id="hero" class="wrap">
+      <div>
+        <p class="eyebrow">DEVELOPER PORTFOLIO</p>
+        <h1>안녕하세요,<br><span data-name>추일현</span>입니다.</h1>
+        <p class="intro">Chu-rious Enough to Learn Everything...</p>
+        <div class="actions">
+          <a class="button primary" href="#projects">프로젝트 보기 <span>↗</span></a>
+          <a class="button" href="#contact">연락하기 <span>→</span></a>
+        </div>
+      </div>
+      <img class="art" src="images/computer.svg" alt="웃는 얼굴이 화면에 뜬 주황색 레트로 컴퓨터">
+      <a class="scroll" href="#about" aria-label="소개로 스크롤">↓ &nbsp; SCROLL DOWN</a>
+    </section>
+    <section id="about" class="wrap block">
+      <h2><span>01</span> About Me</h2>
+      <div class="bio reveal">
+        <img src="images/profile.svg" alt="[프로필 이미지]" width="164" height="164">
+        <div><h3>CG, CV, NVS, 3DGS, SLM</h3><p>CS 분야 전반에 관심이 많습니다. 그 중 Gaussian Splatting 학습 및 랜더링 최적화와 LLM 파인 튜닝을 통한 Deepfake에 대해 공부중입니다.</p></div>
+      </div>
+    </section>
+    <section id="skills" class="wrap block">
+      <h2><span>02</span> Skills</h2>
+        <ul class="reveal">
+          <li>C</li>
+          <li>C++</li>
+          <li>Python</li>
+          <li>Linux</li>
+          <li>AWS</li>
+        </ul>
+    </section>
+    <section id="projects" class="wrap block">
+      <h2 class="reveal"><span>03</span> Projects</h2>
+      <div id="filters" aria-label="언어별 필터" role="group"></div>
+      <div id="repos" aria-live="polite"></div>
+    </section>
+    <section id="contact" class="wrap block">
+      <h2><span>04</span> Contact</h2>
+      <div class="contact reveal">
+        <div><h3>연락하기</h3><p><a id="mail">ilhyon123@naver.com</a></p></div>
+        <form novalidate>
+          <label for="name">이름</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+          <small id="name-error"></small>
+          <label for="email">이메일</label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <small id="email-error"></small>
+          <label for="message">메시지</label>
+          <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+          <small id="message-error"></small>
+          <button disabled class="button primary">입력 확인 <span>→</span></button>
+          <p id="result" role="status">입력값만 확인하며 이메일은 발송되지 않습니다.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>© 2026 <span data-name></span></span><a id="github">GitHub ↗</a></footer>
+  <button id="top" aria-label="맨 위로" hidden>↑</button>
+</body>
+</html>
